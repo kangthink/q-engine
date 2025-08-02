@@ -7,10 +7,27 @@ export class PromptManager {
   private promptsDirectory: string;
 
   constructor(promptsDirectory?: string) {
-    this.promptsDirectory = promptsDirectory || path.join(__dirname, 'templates');
+    // 브라우저 환경에서는 __dirname이 없으므로 안전하게 처리
+    if (promptsDirectory) {
+      this.promptsDirectory = promptsDirectory;
+    } else if (typeof __dirname !== 'undefined') {
+      // Node.js 환경
+      this.promptsDirectory = path.join(__dirname, 'templates');
+    } else {
+      // 브라우저 환경 - 기본 프롬프트만 사용
+      this.promptsDirectory = '';
+      // 브라우저에서는 바로 기본 프롬프트 로드
+      this.loadDefaultPrompts();
+    }
   }
 
   async loadFromFile(filePath: string): Promise<void> {
+    // 브라우저 환경에서는 파일 시스템 접근 불가
+    if (typeof process === 'undefined' || typeof process.versions === 'undefined' || !process.versions.node) {
+      console.warn('File loading is not supported in browser environment');
+      return;
+    }
+    
     try {
       const content = fs.readFileSync(filePath, 'utf-8');
       const template = JSON.parse(content) as PromptTemplate;
@@ -22,6 +39,12 @@ export class PromptManager {
 
   async loadFromDirectory(directory?: string): Promise<void> {
     const dir = directory || this.promptsDirectory;
+    
+    // 브라우저 환경에서는 파일 시스템 접근 불가
+    if (typeof process === 'undefined' || typeof process.versions === 'undefined' || !process.versions.node || !dir) {
+      console.warn('File system access not available in browser environment. Using default prompts.');
+      return;
+    }
     
     if (!fs.existsSync(dir)) {
       return;
@@ -67,6 +90,11 @@ export class PromptManager {
 
   private generateKey(mode: TransformMode, id: string): string {
     return `${mode}:${id}`;
+  }
+
+  private loadDefaultPrompts(): void {
+    const defaultPrompts = this.getDefaultPrompts();
+    defaultPrompts.forEach(prompt => this.addPrompt(prompt));
   }
 
   private getDefaultPrompts(): PromptTemplate[] {
