@@ -19,8 +19,34 @@ Q-Engine은 질문과 답변을 다양한 사고 방식을 통해 변환하고 �
 
 ## 설치
 
+### npm 퍼블릭 패키지 (출시 후)
 ```bash
 npm install q-engine
+npx q-engine transform "테스트" --mode socratic
+```
+
+### Git 저장소에서 직접 설치
+```bash
+# GitHub에서 설치
+npm install git+https://github.com/your-username/q-engine.git
+
+# 설치 후 사용
+npx q-engine transform "테스트 질문" --mode socratic
+```
+
+### 로컬 개발/테스트
+```bash
+git clone https://github.com/your-username/q-engine.git
+cd q-engine
+npm install
+npm run build
+
+# 글로벌 링크 (선택사항)
+npm link
+
+# 사용
+npm run cli -- transform "테스트" --mode 5w1h
+# 또는 링크 후: q-engine transform "테스트" --mode 5w1h
 ```
 
 ## 사용법
