@@ -1,0 +1,45 @@
+{
+  "name": "q-engine",
+  "version": "1.0.0",
+  "description": "A question-answer generation engine that stimulates thinking",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "cli": "ts-node src/cli/index.ts",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run clean && npm run build && npm run test"
+  },
+  "keywords": [
+    "question",
+    "answer",
+    "generation",
+    "thinking",
+    "socratic",
+    "transform"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "@types/node": "^20.11.19",
+    "@types/uuid": "^9.0.8",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "commander": "^12.0.0",
+    "uuid": "^9.0.1",
+    "openai": "^4.28.4"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ]
+}
