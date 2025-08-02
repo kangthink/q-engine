@@ -19,6 +19,11 @@ import {
 
 const program = new Command();
 
+// package.json에서 버전 읽기
+const packagePath = path.join(__dirname, '../../package.json');
+const packageJson = JSON.parse(fs.readFileSync(packagePath, 'utf-8'));
+const version = packageJson.version;
+
 // LLM Provider 생성 함수 (CLI에서만 환경변수 사용)
 function createLLMProvider(): LLMProvider {
   const openaiApiKey = process.env.OPENAI_API_KEY;
@@ -41,7 +46,7 @@ function createLLMProvider(): LLMProvider {
 program
   .name('q-engine')
   .description('생각을 자극하는 질문답변을 생성하는 엔진')
-  .version('1.0.0');
+  .version(version);
 
 program
   .command('transform <content>')

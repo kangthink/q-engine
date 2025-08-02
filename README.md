@@ -19,9 +19,9 @@ Q-Engine은 질문과 답변을 다양한 사고 방식을 통해 변환하고 �
 
 ## 설치
 
-### npm 퍼블릭 패키지 (출시 후)
+### npm 퍼블릭 패키지
 ```bash
-npm install q-engine
+npm install @kangthink/q-engine
 npx q-engine transform "테스트" --mode socratic
 ```
 
@@ -246,6 +246,93 @@ class MyLLMProvider implements LLMProvider {
 // 사용
 const engine = new QEngine({ llmProvider: new MyLLMProvider() });
 ```
+
+## 브라우저에서 사용
+
+Q-Engine은 Node.js뿐만 아니라 브라우저에서도 사용할 수 있습니다.
+
+### 브라우저 설치
+
+```bash
+npm install @kangthink/q-engine
+```
+
+### 브라우저에서 사용법
+
+```javascript
+// 브라우저 전용 import
+import { 
+  QEngine, 
+  MockLLMProvider, 
+  NodeModel,
+  OpenAIProvider,
+  TransformMode,
+  NodeType 
+} from '@kangthink/q-engine/browser';
+
+// 또는 번들러가 자동 감지
+import { QEngine, MockLLMProvider, NodeModel } from '@kangthink/q-engine';
+
+// Mock Provider 사용 (테스트용)
+const provider = new MockLLMProvider();
+const engine = new QEngine({ llmProvider: provider });
+
+// Node 객체 생성
+const sourceNode = new NodeModel(NodeType.QUESTION, "학습 효과를 높이는 방법은?");
+
+const result = await engine.transform(sourceNode, TransformMode.SOCRATIC);
+
+console.log('입력:', result.targetNode.content);
+console.log('출력:', result.targetNode.content);
+
+// OpenAI Provider 사용 (실제 AI)
+const openAIProvider = new OpenAIProvider('your-api-key');
+const engineWithAI = new QEngine({ llmProvider: openAIProvider });
+```
+
+### HTML 예제
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Q-Engine Browser Example</title>
+</head>
+<body>
+    <script type="module">
+        import { QEngine, MockLLMProvider, NodeModel, TransformMode, NodeType } 
+               from './node_modules/@kangthink/q-engine/dist/index.browser.js';
+        
+        async function transform() {
+            const provider = new MockLLMProvider();
+            const engine = new QEngine({ llmProvider: provider });
+            
+            // Node 객체 생성
+            const sourceNode = new NodeModel(NodeType.QUESTION, "학습 효과를 높이는 방법은?");
+            
+            const result = await engine.transform(sourceNode, TransformMode.SOCRATIC);
+            
+            console.log('입력:', sourceNode.content);
+            console.log('출력:', result.targetNode.content);
+        }
+        
+        transform();
+    </script>
+</body>
+</html>
+```
+
+### 브라우저 vs Node.js 차이점
+
+| 기능 | Node.js | 브라우저 |
+|------|---------|----------|
+| CLI 도구 | ✅ 지원 | ❌ 미지원 |
+| 파일 시스템 접근 | ✅ 지원 | ❌ 미지원 |
+| 프롬프트 파일 로딩 | ✅ 지원 | ❌ 미지원 |
+| 기본 프롬프트 | ✅ 지원 | ✅ 지원 |
+| 동적 프롬프트 추가 | ✅ 지원 | ✅ 지원 |
+| OpenAI Provider | ✅ 지원 | ✅ 지원 |
+| Mock Provider | ✅ 지원 | ✅ 지원 |
 
 ## 개발
 

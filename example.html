@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q-Engine Browser Example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .input-group {
+            margin: 10px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <h1>Q-Engine Browser Example</h1>
+    
+    <div class="input-group">
+        <label for="content">입력 텍스트:</label>
+        <textarea id="content" rows="3" placeholder="변환할 텍스트를 입력하세요">학습 효과를 높이는 방법은?</textarea>
+    </div>
+    
+    <div class="input-group">
+        <label for="mode">변환 모드:</label>
+        <select id="mode">
+            <option value="SOCRATIC">소크라테스식</option>
+            <option value="FIVE_W_ONE_H">육하원칙</option>
+            <option value="MATRIX">매트릭스</option>
+        </select>
+    </div>
+    
+    <button onclick="transform()">변환하기</button>
+    
+    <div id="result" class="result" style="display: none;"></div>
+
+    <script type="module">
+        // Import Q-Engine (실제 사용 시에는 번들된 파일 또는 CDN 사용)
+        import { 
+            QEngine, 
+            MockLLMProvider, 
+            NodeModel,
+            TransformMode,
+            NodeType
+        } from './dist/index.browser.js';
+
+        // Global 함수로 만들어 HTML에서 호출 가능하도록
+        window.transform = async function() {
+            const content = document.getElementById('content').value;
+            const mode = document.getElementById('mode').value;
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                // Mock Provider 사용 (브라우저에서 테스트용)
+                const provider = new MockLLMProvider();
+                const engine = new QEngine({ llmProvider: provider });
+                
+                // Node 객체 생성
+                const sourceNode = new NodeModel(NodeType.QUESTION, content);
+                
+                const result = await engine.transform(sourceNode, mode);
+                
+                const displayResult = {
+                    source: {
+                        id: sourceNode.id,
+                        type: sourceNode.type,
+                        content: sourceNode.content
+                    },
+                    result: {
+                        id: result.targetNode.id,
+                        type: result.targetNode.type,
+                        content: result.targetNode.content
+                    },
+                    edge: result.edge,
+                    transform_mode: result.edge.transform
+                };
+                
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result';
+                resultDiv.textContent = JSON.stringify(displayResult, null, 2);
+                
+            } catch (error) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `오류: ${error.message}`;
+            }
+        };
+
+        // OpenAI API 키가 있는 경우의 예제
+        window.transformWithOpenAI = async function() {
+            const apiKey = prompt('OpenAI API 키를 입력하세요:');
+            if (!apiKey) return;
+            
+            const content = document.getElementById('content').value;
+            const mode = document.getElementById('mode').value;
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                const { OpenAIProvider } = await import('./dist/index.browser.js');
+                const provider = new OpenAIProvider(apiKey);
+                const engine = new QEngine({ llmProvider: provider });
+                
+                // Node 객체 생성
+                const sourceNode = new NodeModel(NodeType.QUESTION, content);
+                
+                const result = await engine.transform(sourceNode, mode);
+                
+                const displayResult = {
+                    source: {
+                        id: sourceNode.id,
+                        type: sourceNode.type,
+                        content: sourceNode.content
+                    },
+                    result: {
+                        id: result.targetNode.id,
+                        type: result.targetNode.type,
+                        content: result.targetNode.content
+                    },
+                    edge: result.edge,
+                    transform_mode: result.edge.transform
+                };
+                
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result';
+                resultDiv.textContent = JSON.stringify(displayResult, null, 2);
+                
+            } catch (error) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `오류: ${error.message}`;
+            }
+        };
+    </script>
+    
+    <button onclick="transformWithOpenAI()">OpenAI로 변환하기</button>
+    
+    <h2>사용법</h2>
+    <p>이 예제는 Q-Engine을 브라우저에서 사용하는 방법을 보여줍니다.</p>
+    <ul>
+        <li><strong>Mock Provider</strong>: 테스트용으로 가짜 응답을 생성합니다.</li>
+        <li><strong>OpenAI Provider</strong>: 실제 OpenAI API를 사용합니다 (API 키 필요).</li>
+    </ul>
+    
+    <h3>NPM으로 설치하여 사용:</h3>
+    <pre><code>npm install @kangthink/q-engine
+
+// 브라우저 환경에서
+import { QEngine, MockLLMProvider } from '@kangthink/q-engine/browser';
+
+// 또는 번들러가 자동 감지
+import { QEngine, MockLLMProvider } from '@kangthink/q-engine';</code></pre>
+</body>
+</html>
