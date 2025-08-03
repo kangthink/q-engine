@@ -117,6 +117,12 @@ export class PromptManager {
         template: `"{{content}}"에 대해 Matrix 방법(레벨{{level}}, {{direction}})으로 {{targetType}}{{count}}개를 생성하세요. {{levelDescription}} {{directionDescription}} 질문만 각 줄에 하나씩 작성하세요.`,
         variables: ['content', 'targetType', 'count', 'level', 'levelDescription', 'direction', 'directionDescription'],
       },
+      {
+        id: 'default',
+        mode: TransformMode.ANSWER,
+        template: `"{{content}}"에 대한 {{targetType}}을 {{lengthGuidance}} {{toneGuidance}} {{exampleGuidance}} 작성하세요. 정확하고 유용한 정보를 제공하되, 명확하고 이해하기 쉽게 설명하세요.`,
+        variables: ['content', 'targetType', 'lengthGuidance', 'toneGuidance', 'exampleGuidance'],
+      },
     ];
   }
 }

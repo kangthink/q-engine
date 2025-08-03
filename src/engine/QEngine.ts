@@ -12,7 +12,8 @@ import { PromptManager } from '../prompts/PromptManager';
 import { 
   FiveWOneHTransform, 
   SocraticTransform, 
-  MatrixTransform 
+  MatrixTransform,
+  AnswerTransform 
 } from '../transforms';
 
 export interface QEngineConfig {
@@ -49,6 +50,11 @@ export class QEngine {
     this.transforms.set(
       TransformMode.MATRIX,
       new MatrixTransform(this.llmProvider, this.promptManager)
+    );
+    
+    this.transforms.set(
+      TransformMode.ANSWER,
+      new AnswerTransform(this.llmProvider, this.promptManager)
     );
   }
 

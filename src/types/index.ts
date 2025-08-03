@@ -33,6 +33,7 @@ export enum TransformMode {
   FIVE_W_ONE_H = 'FIVE_W_ONE_H', // 육하원칙
   SOCRATIC = 'SOCRATIC', // 소크라테스
   MATRIX = 'MATRIX', // Matrix mode
+  ANSWER = 'ANSWER', // 답변 생성 모드
 }
 
 export interface TransformContext {
@@ -87,4 +88,18 @@ export enum MatrixDirection {
 export interface MatrixOptions {
   level: MatrixLevel;
   direction: MatrixDirection;
+}
+
+// Answer generation specific types
+export enum AnswerLength {
+  SHORT = 'SHORT', // 짧게 (1-2문장)
+  MEDIUM = 'MEDIUM', // 보통 (3-5문장)
+  LONG = 'LONG', // 길게 (6-10문장)
+  DETAILED = 'DETAILED', // 상세히 (10+문장)
+}
+
+export interface AnswerOptions {
+  length: AnswerLength;
+  tone?: 'formal' | 'casual' | 'academic' | 'simple'; // 톤
+  includeExamples?: boolean; // 예시 포함 여부
 }

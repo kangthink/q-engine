@@ -14,7 +14,9 @@ import {
   MatrixLevel,
   MatrixDirection,
   MultiTransformResult,
-  TypeDetector
+  TypeDetector,
+  AnswerLength,
+  AnswerOptions
 } from '../index';
 
 const program = new Command();
@@ -51,11 +53,14 @@ program
 program
   .command('transform <content>')
   .description('지정된 모드를 사용하여 질문 또는 답변을 변환')
-  .option('-m, --mode <mode>', '변환 모드 (5w1h, socratic, matrix)', '5w1h')
+  .option('-m, --mode <mode>', '변환 모드 (5w1h, socratic, matrix, answer)', '5w1h')
   .option('-t, --type <type>', '입력 타입 (question, answer, auto)', 'auto')
   .option('--target-type <type>', '대상 노드 타입 (question, answer)')
   .option('--matrix-level <level>', 'Matrix 모드의 레벨 (1-5)', '2')
   .option('--matrix-direction <direction>', 'Matrix 방향 (focused, context, applied, critical)', 'focused')
+  .option('--answer-length <length>', '답변 길이 (short, medium, long, detailed)', 'medium')
+  .option('--answer-tone <tone>', '답변 톤 (formal, casual, academic, simple)', 'formal')
+  .option('--include-examples', '답변에 예시 포함')
   .option('-n, --count <count>', '생성할 질문/답변 개수', '1')
   .action(async (content, options) => {
     try {
@@ -83,6 +88,7 @@ program
         '5w1h': TransformMode.FIVE_W_ONE_H,
         'socratic': TransformMode.SOCRATIC,
         'matrix': TransformMode.MATRIX,
+        'answer': TransformMode.ANSWER,
       };
 
       const mode = modeMap[options.mode.toLowerCase()];
@@ -112,6 +118,21 @@ program
           level: parseInt(options.matrixLevel) as MatrixLevel,
           direction: directionMap[options.matrixDirection.toLowerCase()] || MatrixDirection.FOCUSED,
         };
+      }
+
+      if (mode === TransformMode.ANSWER) {
+        const lengthMap: Record<string, AnswerLength> = {
+          'short': AnswerLength.SHORT,
+          'medium': AnswerLength.MEDIUM,
+          'long': AnswerLength.LONG,
+          'detailed': AnswerLength.DETAILED,
+        };
+
+        transformOptions.answerOptions = {
+          length: lengthMap[options.answerLength.toLowerCase()] || AnswerLength.MEDIUM,
+          tone: options.answerTone || 'formal',
+          includeExamples: !!options.includeExamples,
+        } as AnswerOptions;
       }
 
       console.log('\\n🔄 변환 중...');
@@ -209,6 +230,7 @@ program
         '5w1h': TransformMode.FIVE_W_ONE_H,
         'socratic': TransformMode.SOCRATIC,
         'matrix': TransformMode.MATRIX,
+        'answer': TransformMode.ANSWER,
       };
 
       const modes = modeStrings.map((m: string) => {
@@ -326,15 +348,24 @@ program
 4. 육하원칙 다중 생성:
    $ q-engine transform "기후변화 문제" --mode 5w1h -n 6
 
-5. 연쇄 변환:
-   $ q-engine chain "의식이란 무엇인가?" --modes "5w1h,socratic,matrix"
+5. 답변 생성 (짧게):
+   $ q-engine transform "인공지능이란 무엇인가?" --mode answer --answer-length short
 
-6. 환경변수 설정 확인:
+6. 답변 생성 (상세히, 예시 포함):
+   $ q-engine transform "머신러닝의 원리는?" --mode answer --answer-length detailed --answer-tone academic --include-examples
+
+7. 답변 생성 (여러 개):
+   $ q-engine transform "블록체인 기술이란?" --mode answer --answer-length medium -n 3
+
+8. 연쇄 변환:
+   $ q-engine chain "의식이란 무엇인가?" --modes "5w1h,socratic,answer"
+
+9. 환경변수 설정 확인:
    $ q-engine config
 
-7. 내보내기 및 가져오기:
-   $ q-engine export graph.json
-   $ q-engine import graph.json
+10. 내보내기 및 가져오기:
+    $ q-engine export graph.json
+    $ q-engine import graph.json
 
 💡 팁: 
 - OpenAI API 키를 설정하면 실제 AI 응답을 받을 수 있습니다!

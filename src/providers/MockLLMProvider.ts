@@ -18,6 +18,8 @@ export class MockLLMProvider implements LLMProvider {
       return this.generateSocraticResponse(prompt);
     } else if (prompt.includes('Matrix') || prompt.includes('방법')) {
       return this.generateMatrixResponse(prompt);
+    } else if (prompt.includes('답변을') || prompt.includes('answer')) {
+      return this.generateAnswerResponse(prompt);
     }
 
     return this.defaultResponse;
@@ -111,10 +113,28 @@ export class MockLLMProvider implements LLMProvider {
     return match ? match[1] : 'FOCUSED';
   }
 
+  private generateAnswerResponse(prompt: string): string {
+    const content = this.extractContent(prompt);
+    const count = this.extractCount(prompt);
+    
+    if (count > 1) {
+      const answers = [
+        `"${content}"에 대한 첫 번째 답변입니다. Mock 답변으로 실제 내용과 다를 수 있습니다.`,
+        `"${content}"에 대한 두 번째 관점의 답변입니다. 다른 접근 방식을 제시합니다.`,
+        `"${content}"에 대한 세 번째 답변으로, 추가적인 시각을 제공합니다.`,
+        `"${content}"에 대한 네 번째 답변이며, 보완적인 설명을 포함합니다.`,
+        `"${content}"에 대한 다섯 번째 답변으로, 종합적인 관점을 제시합니다.`
+      ];
+      return answers.slice(0, count).join('\n');
+    }
+    
+    return `"${content}"에 대한 Mock 답변입니다. 실제 AI 서비스를 사용하면 더 정확하고 유용한 답변을 받을 수 있습니다. 이는 테스트를 위한 가상의 응답입니다.`;
+  }
+
   private extractCount(prompt: string): number {
-    const match = prompt.match(/질문\s*(\d+)개|답변\s*(\d+)개/);
+    const match = prompt.match(/질문\s*(\d+)개|답변\s*(\d+)개|\s(\d+)개의/);
     if (match) {
-      return parseInt(match[1] || match[2]);
+      return parseInt(match[1] || match[2] || match[3]);
     }
     return 1;
   }

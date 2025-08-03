@@ -9,10 +9,12 @@ Q-Engine은 질문과 답변을 다양한 사고 방식을 통해 변환하고 �
 ## 주요 기능
 
 - **🤖 자동 타입 감지**: 입력 내용을 분석하여 질문/답변 자동 분류 (신뢰도 표시)
-- **🔄 다양한 변환 모드**: 육하원칙(5W1H), 소크라테스식, Matrix 모드
+- **🔄 다양한 변환 모드**: 육하원칙(5W1H), 소크라테스식, Matrix 모드, 답변 생성
+- **💬 답변 생성**: 질문에 대한 답변을 다양한 길이와 톤으로 생성
 - **📊 그래프 구조**: Node(Question/Answer)와 Edge(Transform)를 기반으로 한 관계형 데이터
-- **🎯 정확한 타입 매핑**: 모든 변환 모드에서 의미론적으로 올바른 질문 생성
+- **🎯 정확한 타입 매핑**: 모든 변환 모드에서 의미론적으로 올바른 결과 생성
 - **⚡ 단일/다중 변환**: 하나 또는 여러 개의 결과를 유연하게 생성
+- **📏 답변 길이 제어**: SHORT(1-2문장), MEDIUM(3-5문장), LONG(6-10문장), DETAILED(10+문장)
 - **🔧 확장 가능**: 커스텀 LLM Provider와 프롬프트 템플릿 지원
 - **💻 CLI 지원**: 명령줄에서 바로 사용 가능
 - **🏷️ TypeScript**: 완전한 타입 지원
@@ -60,7 +62,8 @@ import {
   OpenAIProvider, 
   MockLLMProvider, 
   TransformMode,
-  TypeDetector 
+  TypeDetector,
+  AnswerLength 
 } from 'q-engine';
 
 // OpenAI Provider 사용 (실제 AI 응답)
@@ -97,10 +100,21 @@ multiResult.targetNodes.forEach((node, index) => {
   console.log(`질문 ${index + 1}:`, node.content);
 });
 
+// 💬 답변 생성 (질문 → 답변)
+const questionNode = NodeModel.createQuestion("인공지능이란 무엇인가?");
+const answerResult = await engine.transform(questionNode, TransformMode.ANSWER, {
+  answerOptions: {
+    length: AnswerLength.MEDIUM,
+    tone: 'academic',
+    includeExamples: true
+  }
+});
+console.log('답변:', answerResult.targetNode.content);
+
 // 연쇄 변환 (여러 모드 순차 적용)
 const chainResult = await engine.transformChain(
   sourceNode, 
-  [TransformMode.FIVE_W_ONE_H, TransformMode.SOCRATIC]
+  [TransformMode.FIVE_W_ONE_H, TransformMode.SOCRATIC, TransformMode.ANSWER]
 );
 ```
 
@@ -120,11 +134,20 @@ q-engine transform "인공지능이란 무엇인가?" --type question --mode soc
 # Matrix 모드 (레벨과 방향 지정)
 q-engine transform "머신러닝은 어떻게 작동하나요?" --mode matrix --matrix-level 3 --matrix-direction context -n 5
 
+# 💬 답변 생성 (짧게)
+q-engine transform "인공지능이란 무엇인가?" --mode answer --answer-length short
+
+# 💬 답변 생성 (상세히, 예시 포함)
+q-engine transform "머신러닝의 원리는?" --mode answer --answer-length detailed --answer-tone academic --include-examples
+
+# 💬 답변 생성 (여러 개, 다양한 관점)
+q-engine transform "블록체인 기술이란?" --mode answer --answer-length medium -n 3
+
 # 다중 생성 (여러 질문 한번에)
 q-engine transform "몰입하는 방법은?" --mode 5w1h -n 6
 
-# 연쇄 변환 (여러 모드 순차 적용)
-q-engine chain "의식이란 무엇인가?" --modes "5w1h,socratic,matrix"
+# 연쇄 변환 (질문 → 소크라테스식 질문 → 답변)
+q-engine chain "의식이란 무엇인가?" --modes "5w1h,socratic,answer"
 
 # 그래프 데이터 내보내기/가져오기
 q-engine export graph.json
@@ -166,6 +189,24 @@ q-engine examples
 - Context: 관련 주제로 시야 확장
 - Applied: 새로운 상황에 적용
 - Critical: 비판적 관점에서 접근
+
+### 4. 답변 (Answer) 모드
+질문에 대한 답변을 생성합니다. 답변의 길이와 톤을 제어할 수 있어 용도에 맞게 활용할 수 있습니다.
+
+**길이 옵션 (Length)**:
+- SHORT: 짧게 (1-2문장) - 핵심만 간단히
+- MEDIUM: 보통 (3-5문장) - 적절한 설명과 함께
+- LONG: 길게 (6-10문장) - 충분한 설명과 배경 정보
+- DETAILED: 상세히 (10+문장) - 매우 상세하고 포괄적으로
+
+**톤 옵션 (Tone)**:
+- formal: 정중하고 격식 있는 어조
+- casual: 친근하고 편안한 어조
+- academic: 학술적이고 전문적인 어조
+- simple: 쉽고 이해하기 쉬운 어조
+
+**추가 옵션**:
+- includeExamples: 구체적인 예시 포함
 
 ## API 레퍼런스
 
