@@ -13,6 +13,7 @@ import {
   FiveWOneHTransform, 
   SocraticTransform, 
   MatrixTransform,
+  ScientificTransform,
   AnswerTransform 
 } from '../transforms';
 
@@ -50,6 +51,11 @@ export class QEngine {
     this.transforms.set(
       TransformMode.MATRIX,
       new MatrixTransform(this.llmProvider, this.promptManager)
+    );
+    
+    this.transforms.set(
+      TransformMode.SCIENTIFIC,
+      new ScientificTransform(this.llmProvider, this.promptManager)
     );
     
     this.transforms.set(

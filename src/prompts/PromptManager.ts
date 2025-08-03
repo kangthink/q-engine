@@ -119,6 +119,12 @@ export class PromptManager {
       },
       {
         id: 'default',
+        mode: TransformMode.SCIENTIFIC,
+        template: `"{{content}}"에 대해 과학적 질문 방법(Scientific Method)으로 {{targetType}}{{count}}개를 생성하세요. 관찰(observation), 가설(hypothesis), 변수(variable), 실험(experiment), 분석(analysis), 결론(conclusion)의 각 단계에 해당하는 질문만, 각 줄에 하나씩 작성하세요.`,
+        variables: ['content', 'targetType', 'count'],
+      },
+      {
+        id: 'default',
         mode: TransformMode.ANSWER,
         template: `"{{content}}"에 대한 {{targetType}}을 {{lengthGuidance}} {{toneGuidance}} {{exampleGuidance}} 작성하세요. 정확하고 유용한 정보를 제공하되, 명확하고 이해하기 쉽게 설명하세요.`,
         variables: ['content', 'targetType', 'lengthGuidance', 'toneGuidance', 'exampleGuidance'],

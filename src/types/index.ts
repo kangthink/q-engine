@@ -33,6 +33,7 @@ export enum TransformMode {
   FIVE_W_ONE_H = 'FIVE_W_ONE_H', // 육하원칙
   SOCRATIC = 'SOCRATIC', // 소크라테스
   MATRIX = 'MATRIX', // Matrix mode
+  SCIENTIFIC = 'SCIENTIFIC', // 과학적 질문 방법
   ANSWER = 'ANSWER', // 답변 생성 모드
 }
 

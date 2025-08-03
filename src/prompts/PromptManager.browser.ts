@@ -81,6 +81,12 @@ export class PromptManager {
         template: `"{{content}}"에 대해 Matrix 방법(레벨{{level}}, {{direction}})으로 {{targetType}}{{count}}개를 생성하세요. {{levelDescription}} {{directionDescription}} 질문만 각 줄에 하나씩 작성하세요.`,
         variables: ['content', 'targetType', 'count', 'level', 'levelDescription', 'direction', 'directionDescription'],
       },
+      {
+        id: 'default',
+        mode: TransformMode.SCIENTIFIC,
+        template: `"{{content}}"에 대해 과학적 질문 방법(Scientific Method)으로 {{targetType}}{{count}}개를 생성하세요. 관찰(observation), 가설(hypothesis), 변수(variable), 실험(experiment), 분석(analysis), 결론(conclusion)의 각 단계에 해당하는 질문만, 각 줄에 하나씩 작성하세요.`,
+        variables: ['content', 'targetType', 'count'],
+      },
     ];
   }
 }

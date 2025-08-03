@@ -53,7 +53,7 @@ program
 program
   .command('transform <content>')
   .description('지정된 모드를 사용하여 질문 또는 답변을 변환')
-  .option('-m, --mode <mode>', '변환 모드 (5w1h, socratic, matrix, answer)', '5w1h')
+  .option('-m, --mode <mode>', '변환 모드 (5w1h, socratic, matrix, scientific, answer)', '5w1h')
   .option('-t, --type <type>', '입력 타입 (question, answer, auto)', 'auto')
   .option('--target-type <type>', '대상 노드 타입 (question, answer)')
   .option('--matrix-level <level>', 'Matrix 모드의 레벨 (1-5)', '2')
@@ -88,6 +88,7 @@ program
         '5w1h': TransformMode.FIVE_W_ONE_H,
         'socratic': TransformMode.SOCRATIC,
         'matrix': TransformMode.MATRIX,
+        'scientific': TransformMode.SCIENTIFIC,
         'answer': TransformMode.ANSWER,
       };
 
@@ -230,6 +231,7 @@ program
         '5w1h': TransformMode.FIVE_W_ONE_H,
         'socratic': TransformMode.SOCRATIC,
         'matrix': TransformMode.MATRIX,
+        'scientific': TransformMode.SCIENTIFIC,
         'answer': TransformMode.ANSWER,
       };
 
@@ -348,22 +350,25 @@ program
 4. 육하원칙 다중 생성:
    $ q-engine transform "기후변화 문제" --mode 5w1h -n 6
 
-5. 답변 생성 (짧게):
+5. 과학적 질문법 (Scientific Method):
+   $ q-engine transform "식물의 성장에 빛이 미치는 영향" --mode scientific -n 6
+
+6. 답변 생성 (짧게):
    $ q-engine transform "인공지능이란 무엇인가?" --mode answer --answer-length short
 
-6. 답변 생성 (상세히, 예시 포함):
+7. 답변 생성 (상세히, 예시 포함):
    $ q-engine transform "머신러닝의 원리는?" --mode answer --answer-length detailed --answer-tone academic --include-examples
 
-7. 답변 생성 (여러 개):
+8. 답변 생성 (여러 개):
    $ q-engine transform "블록체인 기술이란?" --mode answer --answer-length medium -n 3
 
-8. 연쇄 변환:
-   $ q-engine chain "의식이란 무엇인가?" --modes "5w1h,socratic,answer"
+9. 연쇄 변환:
+   $ q-engine chain "의식이란 무엇인가?" --modes "5w1h,socratic,scientific,answer"
 
-9. 환경변수 설정 확인:
-   $ q-engine config
+10. 환경변수 설정 확인:
+    $ q-engine config
 
-10. 내보내기 및 가져오기:
+11. 내보내기 및 가져오기:
     $ q-engine export graph.json
     $ q-engine import graph.json
 
