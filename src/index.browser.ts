@@ -1,27 +1,20 @@
 // Browser-compatible exports (without CLI and Node.js dependencies)
 
-// Core Engine
-export { QEngine } from './engine/QEngine';
+// Core exports
+export * from './types';
+export * from './models/Node';
+export * from './models/Edge';
+export * from './engine/QEngine';
 
-// Models
-export { NodeModel } from './models/Node';
-export { EdgeModel } from './models/Edge';
-
-// Transforms
+// Transform exports
 export * from './transforms';
 
-// LLM Providers
-export { MockLLMProvider } from './providers/MockLLMProvider';
-export { OpenAIProvider } from './providers/OpenAIProvider';
+// Provider exports
+export * from './providers/MockLLMProvider';
+export * from './providers/OpenAIProvider';
 
-// Types
-export * from './types';
-
-// Utils
+// Utility exports
 export * from './utils';
 
 // Browser-compatible PromptManager
 export { PromptManager } from './prompts/PromptManager.browser';
-
-// Re-export interfaces
-export type { LLMProvider, TransformResult, MultiTransformResult } from './types';

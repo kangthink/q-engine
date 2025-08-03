@@ -1,7 +1,7 @@
 import { Edge } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 
-export class EdgeModel implements Edge {
+export class EdgeBuilder implements Edge {
   id: string;
   from: string;
   to: string;
@@ -29,3 +29,6 @@ export class EdgeModel implements Edge {
     };
   }
 }
+
+// Backward compatibility alias
+export const EdgeModel = EdgeBuilder;

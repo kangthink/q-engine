@@ -1,6 +1,6 @@
 import { Transform, TransformContext, TransformResult, MultiTransformResult, TransformMode, Node, NodeType } from '../types';
-import { NodeModel } from '../models/Node';
-import { EdgeModel } from '../models/Edge';
+import { NodeBuilder } from '../models/Node';
+import { EdgeBuilder } from '../models/Edge';
 import { PromptManager } from '../prompts/PromptManager';
 import { LLMProvider } from '../types';
 
@@ -45,14 +45,14 @@ export abstract class BaseTransform implements Transform {
     
     // Create nodes and edges
     const targetNodes: Node[] = [];
-    const edges: EdgeModel[] = [];
+    const edges: EdgeBuilder[] = [];
 
     contents.forEach(content => {
       const targetNode = targetNodeType === NodeType.QUESTION
-        ? NodeModel.createQuestion(content.trim())
-        : NodeModel.createAnswer(content.trim());
+        ? NodeBuilder.createQuestion(content.trim())
+        : NodeBuilder.createAnswer(content.trim());
 
-      const edge = new EdgeModel(
+      const edge = new EdgeBuilder(
         sourceNode.id,
         targetNode.id,
         this.mode,
@@ -83,10 +83,10 @@ export abstract class BaseTransform implements Transform {
     targetNodeType: NodeType = NodeType.QUESTION
   ): TransformResult {
     const targetNode = targetNodeType === NodeType.QUESTION
-      ? NodeModel.createQuestion(generatedContent)
-      : NodeModel.createAnswer(generatedContent);
+      ? NodeBuilder.createQuestion(generatedContent)
+      : NodeBuilder.createAnswer(generatedContent);
 
-    const edge = new EdgeModel(
+    const edge = new EdgeBuilder(
       sourceNode.id,
       targetNode.id,
       this.mode,

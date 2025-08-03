@@ -1,7 +1,7 @@
 import { Node, NodeType, QuestionNode, AnswerNode } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 
-export class NodeModel implements Node {
+export class NodeBuilder implements Node {
   id: string;
   type: NodeType;
   content: string;
@@ -19,11 +19,11 @@ export class NodeModel implements Node {
   }
 
   static createQuestion(content: string, metadata?: Record<string, any>): QuestionNode {
-    return new NodeModel(NodeType.QUESTION, content, metadata) as QuestionNode;
+    return new NodeBuilder(NodeType.QUESTION, content, metadata) as QuestionNode;
   }
 
   static createAnswer(content: string, metadata?: Record<string, any>): AnswerNode {
-    return new NodeModel(NodeType.ANSWER, content, metadata) as AnswerNode;
+    return new NodeBuilder(NodeType.ANSWER, content, metadata) as AnswerNode;
   }
 
   update(content: string, metadata?: Record<string, any>): void {
@@ -45,3 +45,6 @@ export class NodeModel implements Node {
     };
   }
 }
+
+// Backward compatibility alias
+export const NodeModel = NodeBuilder;
